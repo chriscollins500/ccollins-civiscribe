@@ -1,3 +1,3 @@
 """Single source of truth for the CiviScribe version."""
 
-__version__ = "2.0.12"
+__version__ = "2.0.13"

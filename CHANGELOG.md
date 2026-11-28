@@ -2,22 +2,19 @@
 
 All notable CiviScribe changes are documented here.
 
-## Unreleased
+## 2.0.13 - 2026-11-28
 
-- Established maximum technical ambition as a governing project requirement,
-  with frontier R&D, consequential decision evidence, meaningful evaluation,
-  and explicit separation of demonstrated, theoretical, and speculative claims.
-
-- Integrated the website, wiki, roadmap, support, contributor and security
-  pages, package links, and GitHub forms. Added automatic wiki synchronization
-  before website deployment and cross-surface drift checks. Software releases
-  and documentation deployments retain separate provenance.
-
-- Added a GitHub Pages website with the complete user guide, technical
-  references, searchable documentation, and interactive filename, workflow,
-  format, and metadata examples. Includes light and dark themes, mobile and
-  keyboard support, automated accessibility checks, and signed deployment
-  artifacts. The save node and published package version are unchanged.
+- Find the complete user guide on the CiviScribe website. Search the guides and
+  try interactive examples for filenames, workflow branches, image formats, and
+  metadata. The site supports mobile screens, keyboards, and light and dark themes.
+- Follow the same guides from the website, GitHub wiki, or package listing. GitHub
+  checks the pages for accessibility, synchronizes the wiki, and verifies the
+  signed website deployment.
+- Updated the locked versions of NumPy, certifi, Hypothesis, PyYAML, Ruff, uv,
+  and Oxlint. The updated GitHub Dependency Review action, package validation,
+  browser checks, and CodeQL run before changes merge to the main branch.
+- Documented the project's engineering principles, including experimental
+  research, reproducible evaluations, and evidence for improvement claims.
 
 ## 2.0.12 - 2026-11-16
 
