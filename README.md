@@ -19,11 +19,13 @@ understand your image.**
 
 </div>
 
-[Quick start](https://github.com/chriscollins500/ccollins-civiscribe/wiki/Quick-start)
+[Website & interactive playground](https://chriscollins500.github.io/ccollins-civiscribe/)
+· [Quick start](https://github.com/chriscollins500/ccollins-civiscribe/wiki/Quick-start)
 · [User guide](https://github.com/chriscollins500/ccollins-civiscribe/wiki)
 · [Releases](https://github.com/chriscollins500/ccollins-civiscribe/releases)
 · [ComfyUI Registry](https://registry.comfy.org/nodes/ccollins-civiscribe)
 · [Roadmap](ROADMAP.md)
+· [Project hub](https://chriscollins500.github.io/ccollins-civiscribe/guides/project-hub/)
 · [Get help](SUPPORT.md)
 
 ---
@@ -339,6 +341,12 @@ supply-chain reports, crash-recovery tests, and advisory performance checks.
 
 Architecture and implementation documents are available in [`docs/`](docs/).
 Contributor guidance is in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Our [governing engineering principles](docs/dev/engineering_principles.md)
+require maximum technical ambition across the project. We investigate the
+strongest plausible alternatives, pursue promising research through working
+implementations and meaningful evaluation, and support improvement claims with
+evidence.
 
 </details>
 
