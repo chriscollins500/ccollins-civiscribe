@@ -1,3 +1,4 @@
+    // Temporary merge ruleset formatting probe.
 /** Small, deterministic teaching models. These never call a generation server. */
 const MODEL_EXTENSION = /\.(safetensors|safetensor|ckpt|pt|pth|bin|gguf|sft)$/i;
 const RESERVED =
