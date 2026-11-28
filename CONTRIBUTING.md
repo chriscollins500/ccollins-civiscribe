@@ -15,6 +15,25 @@ focused synthetic regression when it catches a bug or preserves an important
 contract. Review fixtures, logs, screenshots, and examples for private content.
 The pull-request template provides space to record validation and limitations.
 
+## Governing engineering principles
+
+Maximum technical ambition is a governing requirement of CiviScribe. Read the
+[engineering principles](docs/dev/engineering_principles.md) before making
+consequential decisions. They cover the entire project, including architecture,
+algorithms, protocols, implementation, tooling, design, and capabilities.
+
+Investigate the strongest plausible alternatives, including recent research,
+experimental implementations, theory, unconventional combinations, and original
+methods. Speculative R&D may begin at TRL 1 where appropriate. Uncertainty
+calls for investigation and experimentation, and promising approaches should
+progress through implementation and meaningful evaluation.
+
+Use the principles' [decision evidence](docs/dev/engineering_principles.md#decision-evidence)
+requirements in design documents and reviews. Explain concrete constraints,
+evidence, or tradeoffs when selecting a conventional approach. Clearly separate
+demonstrated capability, theoretical support, and speculative assumptions, and
+support improvement claims with comparable baselines and reproducible results.
+
 ## Development
 
 Create or update the locked environment with `uv sync`, install frontend
@@ -47,6 +66,31 @@ pairing. The Python lock retains upstream dependency compatibility bounds.
 
 The [repository maintenance guide](docs/repository_maintenance.md) records
 labels, history protection, security settings, and the publication process.
+
+### Website and interactive examples
+
+The [GitHub Pages site](https://chriscollins500.github.io/ccollins-civiscribe/)
+renders the reviewed wiki and technical documents directly. Update those source
+documents so the website and wiki stay consistent. The homepage, educational
+playground, and static assets live in `docs/site`.
+
+Run `python -m tools.build_site` and `python -m tools.validate_site` to build
+and audit the public output. The [website development guide](docs/site/README.md)
+includes local preview, pure JavaScript tests, desktop/mobile browser checks,
+accessibility checks, and deployment details. The Website workflow tests and
+attests the exact artifact before publishing it from `main`.
+
+The same tested commit synchronizes reviewed Markdown to the GitHub wiki before
+website deployment. Edit `docs/wiki`, including `_Sidebar.md` and `_Footer.md`,
+through a repository change rather than editing the published wiki directly.
+The publisher changes only named source pages, preserves attachments, and
+fails on unreviewed extra pages. It never deletes unknown wiki content.
+
+The normal Python gate also checks public navigation, package-version identity,
+guide coverage, and full commit pins for workflow actions. Discussion forms
+and issue forms route questions, ideas, documentation fixes, and private
+vulnerability reports consistently. The [project hub](https://chriscollins500.github.io/ccollins-civiscribe/guides/project-hub/)
+explains how the public spaces fit together.
 
 ### Dependency update baseline
 

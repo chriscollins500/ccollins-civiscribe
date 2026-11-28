@@ -1,11 +1,30 @@
 # CiviScribe roadmap
 
+[Website and project hub](https://chriscollins500.github.io/ccollins-civiscribe/guides/project-hub/)
+· [User guide](https://github.com/chriscollins500/ccollins-civiscribe/wiki)
+· [Contribute](CONTRIBUTING.md)
+
 Follow the [public roadmap board](https://github.com/users/chriscollins500/projects/2/views/4)
 for current priorities, ideas under consideration, and released improvements.
 It is also linked from this repository's **Projects** tab.
 
 CiviScribe remains a focused image-save node for current ComfyUI Desktop,
 with accurate generation metadata, high-quality images, and safe saving.
+
+## Research and technical ambition
+
+The [governing engineering principles](docs/dev/engineering_principles.md)
+require maximum technical ambition across the project. Current best practice
+and the state of the art are starting points to challenge and exceed.
+Investigate consequential choices through the strongest plausible alternatives,
+including speculative R&D beginning at TRL 1 where appropriate.
+
+Carry promising approaches through implementation and meaningful evaluation.
+Record experiments, results, and concrete constraints or tradeoffs behind a
+selection. Distinguish demonstrated capability, theoretical support, and
+speculative assumptions; completed research alone does not establish a shipped
+feature. Research proposals use the same reviewed scope and evidence rules as
+other work on the board.
 
 ## Current priorities
 
@@ -36,10 +55,19 @@ promised version or delivery date until it is explicitly scheduled.
 | Planned | An accepted maintenance priority or scoped piece of upcoming work. |
 | In progress | Work has started. |
 | Under consideration | An idea being evaluated; implementation is not committed. |
-| Done | Released work, with links to its release notes. |
+| Done | Released software or deployed documentation, with links to the result and validation evidence. |
 
 The roadmap board shows priorities without requiring made-up deadlines.
 The release timeline uses actual publication dates for shipped versions.
+Release dates use America/New_York, matching the dated changelog sections.
+
+## Website and documentation
+
+The [website](https://chriscollins500.github.io/ccollins-civiscribe/) includes
+the complete guide and interactive examples. Website and wiki updates can
+deploy independently of a node release. Their source lives in this repository;
+the publishing workflow validates the guides and synchronizes the wiki before
+deploying the signed website artifact.
 
 ## Recent releases
 

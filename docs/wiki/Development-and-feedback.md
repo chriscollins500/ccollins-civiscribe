@@ -5,6 +5,16 @@ feeds metadata projections, writers, filenames, sidecars, and display facts.
 Development work preserves active-branch selection, exact identity evidence,
 pixel quality, private-data handling, and existing-file protection.
 
+## Governing engineering principles
+
+Maximum technical ambition is a governing requirement across the project.
+Our [engineering principles](https://github.com/chriscollins500/ccollins-civiscribe/blob/main/docs/dev/engineering_principles.md)
+call for the strongest plausible alternatives, frontier-expanding R&D,
+including concepts beginning at TRL 1 where appropriate, and working
+implementations evaluated against meaningful baselines. Conventional choices
+need concrete constraints, evidence, or tradeoffs. Clearly distinguish
+demonstrated capability, theoretical support, and speculative assumptions.
+
 ## Run the normal checks
 
 Use the repository's locked Python environment and frontend dependencies.
@@ -43,8 +53,11 @@ Civitai parser observations separately when testing catalog recognition.
 
 The wiki's reviewed Markdown source is versioned in `docs/wiki` in the main
 repository. `_Sidebar.md` and `_Footer.md` provide navigation. API examples
-live in `docs/examples`. Publish the reviewed pages to the wiki Git repository
-and check the rendered links after an update.
+live in `docs/examples`. The Website workflow validates the shared sources,
+synchronizes the wiki, and deploys the signed website build from the same
+commit. Submit changes to the repository source so both published guides stay
+in agreement. Unknown extra wiki pages are preserved and block synchronization
+until reviewed; they are never silently deleted.
 
 The [repository maintenance guide](https://github.com/chriscollins500/ccollins-civiscribe/blob/main/docs/repository_maintenance.md)
 records issue forms, labels, ownership, history protection, dependency review,
