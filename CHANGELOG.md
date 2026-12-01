@@ -2,6 +2,13 @@
 
 All notable CiviScribe changes are documented here.
 
+## 2.0.14 - 2026-11-30
+
+- Updated the locked HTTPX version to 0.29.0 for optional Civitai lookups.
+- Refreshed the tools that check CiviScribe's Python code, frontend code, and
+  website accessibility. Updates include Hypothesis, uv, PyYAML typing stubs,
+  Oxlint and its type-aware companion, and Axe.
+
 ## 2.0.13 - 2026-11-28
 
 - Find the complete user guide on the CiviScribe website. Search the guides and

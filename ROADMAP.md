@@ -73,6 +73,7 @@ deploying the signed website artifact.
 
 | Release | Highlights |
 | --- | --- |
+| [2.0.14](https://github.com/chriscollins500/ccollins-civiscribe/releases/tag/v2.0.14) | Updated HTTPX for optional Civitai lookups and refreshed development checks. |
 | [2.0.13](https://github.com/chriscollins500/ccollins-civiscribe/releases/tag/v2.0.13) | Searchable guides and interactive examples, verified website deployment, and refreshed dependencies. |
 | [2.0.12](https://github.com/chriscollins500/ccollins-civiscribe/releases/tag/v2.0.12) | Resolved development-tool path findings while preserving security checks and save-node behavior. |
 | [2.0.11](https://github.com/chriscollins500/ccollins-civiscribe/releases/tag/v2.0.11) | Native read-only API and Comfy MCP integration; refreshed development and package checks. |
