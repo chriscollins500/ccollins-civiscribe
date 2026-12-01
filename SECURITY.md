@@ -44,13 +44,13 @@ See the [API contract](docs/api_and_mcp.md) for exact limits and boundaries.
 ## Verify a release download
 
 CiviScribe publishes signed build provenance for the GitHub release assets,
-including the ZIP sent to the ComfyUI Registry. To check the 2.0.13 Registry
+including the ZIP sent to the ComfyUI Registry. To check the 2.0.14 Registry
 ZIP, run this in its download folder with GitHub CLI. Resolve the release tag's
 commit independently of the downloaded artifact:
 
 ```powershell
-$releaseCommit = gh api repos/chriscollins500/ccollins-civiscribe/commits/v2.0.13 --jq .sha
-gh attestation verify ccollins-civiscribe-2.0.13-registry.zip --repo chriscollins500/ccollins-civiscribe --signer-workflow chriscollins500/ccollins-civiscribe/.github/workflows/publish.yml --source-ref refs/heads/main --source-digest $releaseCommit --deny-self-hosted-runners
+$releaseCommit = gh api repos/chriscollins500/ccollins-civiscribe/commits/v2.0.14 --jq .sha
+gh attestation verify ccollins-civiscribe-2.0.14-registry.zip --repo chriscollins500/ccollins-civiscribe --signer-workflow chriscollins500/ccollins-civiscribe/.github/workflows/publish.yml --source-ref refs/heads/main --source-digest $releaseCommit --deny-self-hosted-runners
 ```
 
 For other releases, use the asset filename and the full commit for the
