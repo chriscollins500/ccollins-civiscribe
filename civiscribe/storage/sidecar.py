@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from ..domain import WriteError
-from .atomic import create_temporary_path, flush_file, publish_companion
+from .atomic import create_temporary_path, discard_temporary_path, flush_file, publish_companion
 
 
 def write_sidecar_json(destination: Path, json_text: str) -> Path:
@@ -23,4 +23,4 @@ def write_sidecar_json(destination: Path, json_text: str) -> Path:
     except (OSError, UnicodeError) as exc:
         raise WriteError("sidecar_write_failed") from exc
     finally:
-        temporary.unlink(missing_ok=True)
+        discard_temporary_path(temporary)

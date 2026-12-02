@@ -2,6 +2,15 @@
 
 All notable CiviScribe changes are documented here.
 
+## 2.0.15 - 2026-12-01
+
+- Fall back to the configured ComfyUI output folder when a staging file cannot
+  be created in the requested destination. The sidecar records that fallback.
+- Keep a committed image or sidecar available in the save result if its
+  temporary filename cannot be removed.
+- Expanded Windows interruption testing and refreshed the development and
+  release checks for the current ComfyUI, CLI, and MCP versions.
+
 ## 2.0.14 - 2026-11-30
 
 - Updated the locked HTTPX version to 0.29.0 for optional Civitai lookups.

@@ -193,7 +193,7 @@ GitHub sources checked November 28, 2026.
 - Dependency pull requests also run the release-interruption tests,
   benchmarks, and supply-chain audits. This covers compatibility that the
   normal unit and frontend tests cannot establish alone.
-- Dependabot proposes uv, npm, and GitHub Actions updates weekly on Mondays
+- Dependabot checks uv, npm, and GitHub Actions for updates each weekday
   at 09:00 America/New_York. Compatible minor and patch proposals are grouped
   by ecosystem. Major updates receive separate review.
 

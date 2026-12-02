@@ -217,8 +217,8 @@ python -m tools.test_comfy_artifact --comfy PATH_TO_CLEAN_COMFYUI --python COMFY
 For a locally prepared uncommitted bundle, add `--working-tree`. The harness
 uses only its own loopback server, synthetic workflows, and temporary outputs.
 It stops its own processes when testing finishes. Hosted validation pins
-`comfy-mcp==0.10.0` and `comfy-cli==1.26.0` as test tooling; neither becomes a
-CiviScribe runtime dependency.
+`comfy-mcp==0.11.0` and `comfy-cli==1.29.0` in the isolated test environment.
+Both tools are development dependencies of the validation workflow.
 
 The hosted MCP tooling has its own virtual environment. The harness preserves
 that environment's interpreter path and scripts directory, including on Unix
@@ -227,9 +227,14 @@ official `comfy-mcp` command from that selected environment.
 
 On November 15, 2026, the local Windows exact-ZIP gate passed all 11 browser,
 HTTP, accessibility, and real MCP tests with ComfyUI 0.44.2, frontend 1.57.6,
-Comfy MCP 0.10.0, and Comfy CLI 1.26.0. The same gate is required in hosted
-validation with those pinned tools. A test-server pass does not install or
-restart a working Desktop session.
+Comfy MCP 0.10.0, and Comfy CLI 1.26.0. Hosted validation runs the same gate
+with the versions pinned in the release validation workflow.
+
+On December 1, 2026, the Windows candidate ZIP passed all 11 tests with
+ComfyUI 0.46.4, frontend 1.59.6, Comfy MCP 0.11.0, Comfy CLI 1.29.0, and
+Playwright 1.65.2. [ComfyUI release](https://github.com/Comfy-Org/ComfyUI/releases/tag/v0.46.4),
+[Comfy MCP release](https://github.com/Comfy-Org/comfy-mcp/releases/tag/v0.11.0), and
+[Comfy CLI release](https://github.com/Comfy-Org/comfy-cli/releases/tag/v1.29.0).
 
 Primary references checked November 15, 2026:
 [ComfyUI routes](https://docs.comfy.org/development/comfyui-server/comms_routes),

@@ -18,9 +18,9 @@ jobs:
           python-version: "3.12"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
-          node-version: "24.22.3"
+          node-version-file: .node-version
           package-manager-cache: false
-      - run: python -m pip install "nox>=2026.10.20" "uv>=0.13.8,<1"
+      - run: python -m pip install "nox>=2026.10.20" "uv>=0.13.12,<1"
       - run: python -m nox -s release
       - name: Bind once-built artifacts to this source commit
         id: bundle
@@ -98,7 +98,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: Comfy-Org/ComfyUI
-          ref: e6515b16ed360b01bd6548bffaca193f88f181fb # ComfyUI v0.44.2
+          ref: 4fcb66254e833ef1f22a81f8bcdd033b57579618 # ComfyUI v0.46.4
           path: .tmp/comfy
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -106,7 +106,7 @@ jobs:
           python-version: "3.12"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
-          node-version: "24.22.3"
+          node-version-file: .node-version
           package-manager-cache: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
@@ -118,7 +118,7 @@ jobs:
           python -m pip install -r .tmp/comfy/requirements.txt
           python -m pip install --require-hashes -r dist/runtime-requirements.txt
           python -m venv .tmp/mcp-tooling
-          .tmp/mcp-tooling/bin/python -m pip install "comfy-mcp==0.10.0" "comfy-cli==1.26.0"
+          .tmp/mcp-tooling/bin/python -m pip install "comfy-mcp==0.11.0" "comfy-cli==1.29.0"
           npm ci
           npx playwright install --with-deps chromium
       - name: Verify current V3, native widgets, serialization, resizing, locales, and Axe

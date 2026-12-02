@@ -42,6 +42,23 @@ The objective is working technology that advances what is possible. Explore
 aggressively, invent where needed, and be precise about what has actually been
 achieved.
 
+## Tool selection and freshness
+
+Research tool choices before adopting or renewing them. Check current upstream
+releases, advisories, and platform support when reviewing a tool change or
+preparing a release. Use the newest stable release that passes the project's
+checks on the supported runtimes, and pin the verified version for repeatable
+builds. Platform requirements, security fixes, and coupled versions belong in
+the compatibility evidence. Record any temporary pin, what it preserves, and
+what would let the project remove it.
+
+Evaluate the incumbent and the strongest viable alternatives with the same
+project inputs and acceptance cases. Require equivalent or better checks and
+artifact behavior, then compare measured performance, operational cost, and
+maintainability. Test promising prereleases in isolation until there is evidence
+to support adopting them. Revisit the decision when upstream capabilities or
+project requirements change.
+
 ## Decision evidence
 
 For consequential decisions, record the following in the relevant design
