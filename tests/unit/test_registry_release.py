@@ -90,7 +90,7 @@ def test_registry_publish_is_manual_validated_and_commit_pinned() -> None:
     assert "\n  pull_request:" not in workflow
     assert "needs: validate" in workflow
     assert "Comfy-Org/publish-node-action" not in workflow
-    assert '"comfy-cli==1.26.0" "httpx==0.28.1"' in workflow
+    assert '"comfy-cli==1.29.0" "httpx==0.29.0"' in workflow
     assert "python -m tools.prepare_registry_changelog" in workflow
     assert '"$RUNNER_TEMP/civiscribe-registry-changelog.md"' in workflow
     assert "${{ runner.temp }}" not in workflow
@@ -118,9 +118,28 @@ def test_github_workflows_use_current_node24_action_runtimes() -> None:
     assert SETUP_NODE_ACTION in validation
     candidate = (PROJECT_ROOT / ".github/workflows/release-validation.yml").read_text()
     assert SETUP_NODE_ACTION in candidate
-    assert 'node-version: "24.22.3"' in validation
-    assert 'node-version: "24.22.3"' in candidate
     assert "uses: ./.github/workflows/release-validation.yml" in publish
+
+
+def test_workflows_share_the_repository_node_version() -> None:
+    node_version = (PROJECT_ROOT / ".node-version").read_text(encoding="utf-8").strip()
+    assert re.fullmatch(r"\d+\.\d+\.\d+", node_version)
+    for filename in (
+        "validation.yml",
+        "release-validation.yml",
+        "pages.yml",
+        "public-docs-audit.yml",
+    ):
+        setups = [
+            step["with"]
+            for job in _workflow(filename)["jobs"].values()
+            for step in job.get("steps", [])
+            if step.get("uses", "").startswith("actions/setup-node@")
+        ]
+        assert setups, filename
+        for setup in setups:
+            assert setup.get("node-version-file") == ".node-version", filename
+            assert "node-version" not in setup, filename
 
 
 def _workflow(name: str) -> dict[str, Any]:

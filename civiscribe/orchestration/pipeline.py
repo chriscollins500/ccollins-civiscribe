@@ -30,7 +30,12 @@ from ..projections import (
     build_sidecar_projection,
 )
 from ..storage import write_sidecar_json
-from ..storage.atomic import create_temporary_path, flush_file, publish_image
+from ..storage.atomic import (
+    create_temporary_path,
+    discard_temporary_path,
+    flush_file,
+    publish_image,
+)
 from ..storage.paths import OutputPlan, TemplateValues, resolve_output_plan
 from ..workflow import scan_workflow
 from ..writers import ImageWriter, WriteResult, create_writer
@@ -214,47 +219,48 @@ def _saved_image(
     )
 
 
-def _save_one(
+def _save_with_plan(
     attempt: _SaveAttempt,
     plan: OutputPlan,
-) -> SavedImage:
+    *,
+    using_fallback: bool = False,
+) -> SavedImage | None:
     for metadata in attempt.metadata_candidates:
-        temporary = create_temporary_path(plan.directory, attempt.writer.extension)
+        try:
+            temporary = create_temporary_path(plan.directory, attempt.writer.extension)
+        except (OSError, WriteError) as exc:
+            attempt.warnings.append(SaveWarning(_safe_code(exc), attempt.batch_index))
+            return None
         try:
             result = attempt.writer.write(attempt.frame, temporary, metadata)
             flush_file(temporary)
             final_path = publish_image(temporary, plan, attempt.writer.extension)
-            if result.metadata_tier == "reduced":
-                attempt.warnings.append(
-                    SaveWarning(
-                        "metadata_reduced_fallback_used",
-                        attempt.batch_index,
-                    )
-                )
-            elif result.metadata_tier is None and attempt.metadata_requested:
-                attempt.warnings.append(
-                    SaveWarning(
-                        "metadata_pixels_only_fallback_used",
-                        attempt.batch_index,
-                    )
-                )
-            saved_image = _saved_image(
-                plan,
-                final_name=final_path.name,
-                output_format=attempt.writer.output_format,
-                result=result,
-            )
-            return _write_optional_sidecar(
-                attempt,
-                saved_image,
-                final_path=final_path,
-                result=result,
-            )
         except Exception as exc:
             attempt.warnings.append(SaveWarning(_safe_code(exc), attempt.batch_index))
+            continue
         finally:
-            temporary.unlink(missing_ok=True)
-    raise WriteError("all_write_attempts_failed")
+            if not discard_temporary_path(temporary):
+                attempt.warnings.append(
+                    SaveWarning("temporary_image_cleanup_failed", attempt.batch_index)
+                )
+        if result.metadata_tier == "reduced":
+            attempt.warnings.append(
+                SaveWarning("metadata_reduced_fallback_used", attempt.batch_index)
+            )
+        elif result.metadata_tier is None and attempt.metadata_requested:
+            attempt.warnings.append(
+                SaveWarning("metadata_pixels_only_fallback_used", attempt.batch_index)
+            )
+        if using_fallback:
+            attempt.warnings.append(SaveWarning("fallback_output_used", attempt.batch_index))
+        saved_image = _saved_image(
+            plan,
+            final_name=final_path.name,
+            output_format=attempt.writer.output_format,
+            result=result,
+        )
+        return _write_optional_sidecar(attempt, saved_image, final_path=final_path, result=result)
+    return None
 
 
 def _sidecar_warning_pairs(attempt: _SaveAttempt) -> tuple[tuple[str, int | None], ...]:
@@ -416,16 +422,6 @@ def _frame_metadata(
     return _FrameMetadata(record, tuple(candidates))
 
 
-def _save_with_plan(
-    attempt: _SaveAttempt,
-    plan: OutputPlan,
-) -> SavedImage | None:
-    try:
-        return _save_one(attempt, plan)
-    except WriteError:
-        return None
-
-
 def save_image_batch(
     request: SaveRequest,
     *,
@@ -503,10 +499,10 @@ def save_image_batch(
                 saved_image = _save_with_plan(
                     attempt,
                     fallback_plan,
+                    using_fallback=True,
                 )
                 if saved_image is not None:
                     saved.append(saved_image)
-                    warnings.append(SaveWarning("fallback_output_used", batch_index))
                     continue
 
         warnings.append(SaveWarning("image_not_saved", batch_index))

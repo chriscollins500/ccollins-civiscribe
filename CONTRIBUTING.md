@@ -59,7 +59,7 @@ It checks local links, wiki destinations, documented node inputs, and JSON
 examples. Hosted Validation also runs this check. Dependency review checks
 new dependency changes for moderate-or-higher known vulnerabilities. CodeQL
 uses the extended suite with local and remote input sources. Dependabot
-proposes weekly updates for uv, npm, and pinned GitHub Actions.
+checks uv, npm, and pinned GitHub Actions for updates each weekday.
 Dependency pull requests also run release-interruption tests, benchmarks,
 and supply-chain audits. Frontend tests check the native compiler/backend
 pairing. The Python lock retains upstream dependency compatibility bounds.
@@ -94,14 +94,14 @@ explains how the public spaces fit together.
 
 ### Dependency update baseline
 
-The 2026-10-28 refresh uses Pillow 13, NumPy 2.5.4, truststore 0.10.5, and a
-direct certifi security minimum of 2026.10.23. The Python lockfile also includes
-uv so Nox prefers the project's tested tool over an older executable on PATH.
-CI uses Node 24.22.3. The browser job targets the ComfyUI 0.44.2 Desktop
-baseline. The November 14 frontend migration uses TypeScript 7.0.2, Oxlint
-1.93.0, and oxlint-tsgolint 7.0.2007. ESLint, typescript-eslint, and the old
-parser-specific minimatch override are removed. The release supply-chain
-session checks the frontend lock for moderate or higher advisories.
+Follow the [tool selection and freshness policy](docs/dev/engineering_principles.md#tool-selection-and-freshness).
+The lockfiles pin Python and frontend tooling. Nox uses the locked uv when the
+project environment is present. `.node-version` sets the Node LTS release used
+by the GitHub workflows. The release validation workflow pins the ComfyUI
+checkout and the isolated CLI/MCP environment. The supply-chain session checks
+the frontend lock for moderate or higher advisories.
+
+The November 14 frontend migration introduced TypeScript 7 and Oxlint.
 The [migration evidence](docs/frontend_lint_migration.md) documents the frozen
 rule contract, negative cases, and unchanged generated JavaScript.
 
@@ -118,21 +118,24 @@ Development compatibility checks are deliberate:
   are guarded by the [wheel-checker regression contract](docs/wheel_checker_migration.md).
   Review source changes and rerun the complete gate before moving the pin.
 
-The November 14 refresh upgrades all other locked dependencies to their latest
-compatible stable releases, including 22 Python packages. The publishing
-workflow pins Comfy CLI 1.26.0; its Registry imports, configuration parser, and
-publication method signature were checked offline without publishing a version.
-
-Refresh lockfiles with `python -m uv --system-certs lock --upgrade` and
-`npm update`, then run the full candidate profile below. Recheck these upstream
-constraints when updating either toolchain; do not patch installed third-party files.
-Keep `NODE_USE_SYSTEM_CA=1` on Windows.
+Refresh uv with `python -m uv --system-certs lock --upgrade-package PACKAGE`
+for a scoped update or `python -m uv --system-certs lock --upgrade` for a
+deliberate full refresh. Update `package.json` for exact npm pins, then run
+`npm install --package-lock-only` to refresh the frontend lock and `npm ci`
+to install it. Use the full candidate profile below and recheck any upstream
+compatibility constraints. Keep `NODE_USE_SYSTEM_CA=1` on Windows.
 
 Additional primary sources checked 2026-11-14:
 [pytest-benchmark compatibility fix](https://pytest-benchmark.readthedocs.io/en/latest/changelog.html),
-[wheel-filename breaking changes](https://github.com/wheelodex/wheel-filename/blob/master/CHANGELOG.md),
-[Comfy CLI 1.26.0](https://github.com/Comfy-Org/comfy-cli/releases/tag/v1.26.0),
-[Node 24.22.3 security release](https://nodejs.org/en/blog/release/v24.22.3).
+[wheel-filename breaking changes](https://github.com/wheelodex/wheel-filename/blob/master/CHANGELOG.md).
+
+On 2026-12-01, Oxlint 1.96.0 passed all 137 lint probes with both tsgolint
+7.0.2009 and `tsrs` 7.1.0-beta.tsrs7. Eight alternating Windows runs per tool
+and workload gave the Rust backend a 3.5% lower median for clean linting and
+1.2% for the lint probes. The experiment used a 15% speed target to screen
+for a material improvement. The project uses tsgolint with the matching
+TypeScript 7.0.2 compiler. [Oxlint's Rust backend announcement](https://oxc.rs/blog/2026-11-17-faster-type-aware-linting-with-tsrs) and
+[upstream tsrs releases](https://github.com/oxc-project/tsrs/releases).
 
 Primary sources checked 2026-10-28:
 [Pillow 13 changes](https://pillow.readthedocs.io/en/stable/releasenotes/13.0.0.html),
@@ -224,8 +227,9 @@ directory, loads only the staged CiviScribe package, uses CPU and a free loopbac
 port, and stops only its own process. Never point browser UAT at a working session.
 
 The API/MCP gate additionally requires `--mcp-python` pointing to an existing
-environment with the official Comfy MCP and CLI. Hosted validation uses
-comfy-mcp 0.10.0 and comfy-cli 1.26.0 as test tools. The gate exercises real
+environment with the official Comfy MCP and CLI. Use the versions pinned in
+the [release validation workflow](.github/workflows/release-validation.yml).
+The gate exercises real
 stdio negotiation, native node discovery, workflow validation and submission,
 JSON save reports, and output URLs. Neither tool is a node runtime dependency.
 For `nox -s e2e`, also supply an absolute `CIVISCRIBE_E2E_MCP_PYTHON` path with the isolated

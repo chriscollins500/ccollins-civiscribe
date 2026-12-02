@@ -47,6 +47,15 @@ def flush_file(path: Path) -> None:
         os.fsync(handle.fileno())
 
 
+def discard_temporary_path(path: Path) -> bool:
+    """Try to remove a private staging name without failing the transaction."""
+    try:
+        path.unlink(missing_ok=True)
+    except OSError:
+        return False
+    return True
+
+
 def _publish_with_reservation(temporary: Path, destination: Path) -> None:
     descriptor = os.open(destination, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
     os.close(descriptor)
@@ -78,7 +87,7 @@ def publish_image(temporary: Path, plan: OutputPlan, extension: str) -> Path:
                 counter += 1
                 continue
             return destination
-        temporary.unlink()
+        discard_temporary_path(temporary)
         return destination
     raise WriteError("output_counter_exhausted")
 
@@ -100,5 +109,5 @@ def publish_companion(temporary: Path, destination: Path) -> Path:
         except FileExistsError as reservation_exc:
             raise WriteError("companion_destination_exists") from reservation_exc
         return destination
-    temporary.unlink()
+    discard_temporary_path(temporary)
     return destination

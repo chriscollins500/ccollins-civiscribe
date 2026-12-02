@@ -36,7 +36,8 @@ and the actual `hashes` fields to see what evidence was used.
 ## Image saved through a fallback
 
 An unsafe name, encoding problem, or metadata failure can lead to reduced
-metadata or a safe PNG destination. The node preview points to that result.
+metadata or a save directly in the configured output folder. The fallback
+keeps the selected image format, and the node preview points to the saved file.
 Read `artifact` and `save.warnings` in its sidecar, when available.
 
 If all destinations are unwritable or the incoming data cannot form an image,

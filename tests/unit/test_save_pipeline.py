@@ -37,6 +37,7 @@ from civiscribe.orchestration import (
     save_image_batch,
 )
 from civiscribe.projections import WriterMetadata
+from civiscribe.storage.atomic import create_temporary_path
 from civiscribe.storage.paths import OutputPlan
 from civiscribe.workflow import scan_workflow
 from civiscribe.writers import JpegWriter, PngWriter, WebpWriter
@@ -94,6 +95,64 @@ def test_invalid_custom_template_falls_back_to_default_root(tmp_path: Path) -> N
     assert [warning.code for warning in outcome.warnings] == ["filename_traversal_rejected"]
 
 
+def test_temporary_creation_failure_falls_back_to_writable_root(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def create_in_writable_directory(directory: Path, extension: str) -> Path:
+        if directory.name == "denied":
+            raise PermissionError
+        return create_temporary_path(directory, extension)
+
+    monkeypatch.setattr(pipeline, "create_temporary_path", create_in_writable_directory)
+    outcome = save_image_batch(
+        SaveRequest(images=(_frame(),), output_root=tmp_path, filename_prefix="denied/image")
+    )
+    assert [image.filename for image in outcome.saved_images] == ["ComfyUI_00001_.png"]
+    assert (tmp_path / "ComfyUI_00001_.png").is_file()
+    assert [warning.code for warning in outcome.warnings] == [
+        "filesystem_operation_failed",
+        "fallback_output_used",
+    ]
+
+
+@pytest.mark.parametrize("suffix", [".png.tmp", ".json.tmp"])
+def test_cleanup_failure_preserves_committed_image_and_sidecar(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, suffix: str
+) -> None:
+    unlink = Path.unlink
+
+    def fail_cleanup(path: Path, missing_ok: bool = False) -> None:
+        if (
+            path.parent == tmp_path.resolve()
+            and path.name.startswith(".civiscribe-")
+            and path.name.endswith(suffix)
+        ):
+            raise PermissionError
+        unlink(path, missing_ok=missing_ok)
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(Path, "unlink", fail_cleanup)
+        outcome = save_image_batch(
+            SaveRequest(
+                images=(_frame(),),
+                output_root=tmp_path,
+                filename_prefix="committed",
+                write_sidecar_json=True,
+            )
+        )
+    assert [path.name for path in tmp_path.glob("*.png")] == ["committed_00001_.png"]
+    with Image.open(tmp_path / "committed_00001_.png") as image:
+        assert image.size == (3, 2)
+    result = outcome.saved_images[0]
+    assert result.filename == "committed_00001_.png"
+    assert result.sidecar_status is SidecarStatus.WRITTEN
+    assert result.sidecar_filename == "committed_00001_.json"
+    sidecar = json.loads((tmp_path / result.sidecar_filename).read_text(encoding="utf-8"))
+    assert sidecar["artifact"]["fileName"] == result.filename
+    expected = [{"batchIndex": 0, "code": "temporary_image_cleanup_failed"}]
+    assert sidecar["save"]["warnings"] == (expected if suffix == ".png.tmp" else [])
+
+
 class _FailOnceWriter(PngWriter):
     def __init__(self) -> None:
         self.calls = 0
@@ -142,6 +201,7 @@ def test_custom_subfolder_failure_uses_root_fallback(tmp_path: Path) -> None:
             images=(_frame(),),
             output_root=tmp_path,
             filename_prefix="custom/name",
+            write_sidecar_json=True,
         ),
         writer=_FailOnceWriter(),
     )
@@ -149,6 +209,11 @@ def test_custom_subfolder_failure_uses_root_fallback(tmp_path: Path) -> None:
     assert [warning.code for warning in outcome.warnings] == [
         "filesystem_operation_failed",
         "fallback_output_used",
+    ]
+    sidecar = json.loads((tmp_path / "ComfyUI_00001_.json").read_text(encoding="utf-8"))
+    assert sidecar["save"]["warnings"] == [
+        {"batchIndex": 0, "code": "filesystem_operation_failed"},
+        {"batchIndex": 0, "code": "fallback_output_used"},
     ]
 
 
