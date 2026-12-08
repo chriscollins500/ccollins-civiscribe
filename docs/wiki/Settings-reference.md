@@ -1,6 +1,6 @@
 # Settings reference
 
-These are the controls declared by CiviScribe 2.0.15. Display names may be
+These are the controls declared by CiviScribe 2.0.16. Display names may be
 translated by ComfyUI. The internal names are included for API workflows.
 
 ## Connections
