@@ -199,7 +199,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "build", specifier = ">=1.6.1,<2" },
-    { name = "check-wheel-contents", git = "https://github.com/jwodder/check-wheel-contents?rev=ab1f393c85c30538898fa1f4c73abc13898b0d65" },
+    { name = "check-wheel-contents", git = "https://github.com/jwodder/check-wheel-contents?rev=dcc5e77bd066e59baa3c81dc3dd0582b46fb5e4c" },
     { name = "hypothesis", specifier = ">=6.170.27,<7" },
     { name = "jsonschema", specifier = ">=4.26,<5" },
     { name = "mypy", specifier = ">=2.4.1,<3" },
@@ -364,7 +364,7 @@ wheels = [
 [[package]]
 name = "check-wheel-contents"
 version = "0.7.0.dev1"
-source = { git = "https://github.com/jwodder/check-wheel-contents?rev=ab1f393c85c30538898fa1f4c73abc13898b0d65#ab1f393c85c30538898fa1f4c73abc13898b0d65" }
+source = { git = "https://github.com/jwodder/check-wheel-contents?rev=dcc5e77bd066e59baa3c81dc3dd0582b46fb5e4c#dcc5e77bd066e59baa3c81dc3dd0582b46fb5e4c" }
 dependencies = [
     { name = "attrs" },
     { name = "click" },

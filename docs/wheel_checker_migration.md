@@ -72,6 +72,14 @@ also passed. An isolated import from the built wheel succeeded.
 These representative regressions preserve the existing checks; they are not
 an exhaustive proof of equivalence for every malformed wheel.
 
+## December 7, 2026 source pin refresh
+
+The current source pin is `dcc5e77bd066e59baa3c81dc3dd0582b46fb5e4c`. The upstream commit
+changes only the contributor guide. The checker source, package metadata,
+and upstream tests have identical Git trees at both revisions. The
+installed distribution reports `0.7.0.dev1` and uses wheel-filename `2.1.0`.
+[Upstream comparison](https://github.com/jwodder/check-wheel-contents/compare/ab1f393c85c30538898fa1f4c73abc13898b0d65...dcc5e77bd066e59baa3c81dc3dd0582b46fb5e4c)
+
 ## Updating the pin
 
 Review the upstream diff and compare the corpus before updating the source
