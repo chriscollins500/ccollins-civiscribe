@@ -73,6 +73,7 @@ deploying the signed website artifact.
 
 | Release | Highlights |
 | --- | --- |
+| [2.0.16](https://github.com/chriscollins500/ccollins-civiscribe/releases/tag/v2.0.16) | Refreshed dependencies, wheel validation, and package testing on ComfyUI 0.47.0. |
 | [2.0.15](https://github.com/chriscollins500/ccollins-civiscribe/releases/tag/v2.0.15) | Fixed save-folder fallback and reporting for already saved images and sidecars. |
 | [2.0.14](https://github.com/chriscollins500/ccollins-civiscribe/releases/tag/v2.0.14) | Updated HTTPX for optional Civitai lookups and refreshed development checks. |
 | [2.0.13](https://github.com/chriscollins500/ccollins-civiscribe/releases/tag/v2.0.13) | Searchable guides and interactive examples, verified website deployment, and refreshed dependencies. |

@@ -2,6 +2,15 @@
 
 All notable CiviScribe changes are documented here.
 
+## 2.0.16 - 2026-12-07
+
+- Refreshed the locked Python and frontend dependencies, including uv,
+  Hypothesis, Prettier, Oxlint, and the release license-audit tooling.
+- Updated the CI Node setup and the release tests for ComfyUI 0.47.0,
+  including the official MCP integration.
+- Refreshed the reviewed wheel-checker source pin and verified its archive
+  checks with wheel-filename 2.1.0.
+
 ## 2.0.15 - 2026-12-01
 
 - Fall back to the configured ComfyUI output folder when a staging file cannot
