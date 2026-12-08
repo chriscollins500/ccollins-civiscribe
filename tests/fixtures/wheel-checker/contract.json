@@ -7,7 +7,7 @@
   },
   "reviewedUpstream": {
     "repository": "https://github.com/jwodder/check-wheel-contents",
-    "commit": "ab1f393c85c30538898fa1f4c73abc13898b0d65",
+    "commit": "dcc5e77bd066e59baa3c81dc3dd0582b46fb5e4c",
     "version": "0.7.0.dev1",
     "wheelFilename": "2.1.0"
   },

@@ -70,12 +70,12 @@ dev = [
   "ruff>=0.17.5,<1",
   "types-jsonschema>=4.26.0.20261006,<5",
   "types-PyYAML>=6.0.12.20261113,<7",
-  "uv>=0.13.12,<1",
+  "uv>=0.13.13,<1",
   "wheel-filename==2.1.0",
 ]
 
 [tool.uv.sources]
-check-wheel-contents = { git = "https://github.com/jwodder/check-wheel-contents", rev = "ab1f393c85c30538898fa1f4c73abc13898b0d65" }
+check-wheel-contents = { git = "https://github.com/jwodder/check-wheel-contents", rev = "dcc5e77bd066e59baa3c81dc3dd0582b46fb5e4c" }
 
 [tool.hatch.version]
 path = "civiscribe/version.py"
