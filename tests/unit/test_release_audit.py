@@ -51,9 +51,9 @@ def test_release_audit(
     monkeypatch.setattr(audit, "__version__", release)
     monkeypatch.setattr(runpy, "run_module", scan)
     if allowed:
-        audit.main()
+        audit.run_release_audit()
     else:
         with pytest.raises(SystemExit) as error:
-            audit.main()
+            audit.run_release_audit()
         assert error.value.code == code
     assert output.read_text(encoding="utf-8") == report

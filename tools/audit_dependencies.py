@@ -38,6 +38,10 @@ def main() -> None:
     if "--release-audit" not in sys.argv:
         runpy.run_module("pip_audit", run_name="__main__")
         return
+    run_release_audit()
+
+
+def run_release_audit() -> None:
     sys.argv.remove("--release-audit")
     index = sys.argv.index("--output") + 1
     output = Path(sys.argv[index])
