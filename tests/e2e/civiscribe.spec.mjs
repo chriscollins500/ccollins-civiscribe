@@ -344,8 +344,9 @@ test("all shipped locales preserve runtime serialization identity", async ({
   for (const item of observations) {
     expect(item.locale).toBeTruthy();
     expect(item.title.trim()).not.toBe("");
-    expect(item.inputNames.slice(0, 3)).toEqual([
+    expect(item.inputNames).toEqual([
       "images",
+      ...WIDGET_NAMES,
       "positive_prompt_override",
       "negative_prompt_override",
     ]);
