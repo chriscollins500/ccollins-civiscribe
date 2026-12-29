@@ -10,6 +10,8 @@ from tempfile import TemporaryDirectory
 
 from civiscribe.version import __version__
 
+REPORT = Path(__file__).resolve().parents[1] / "dist" / "runtime-sbom.json"
+
 
 def approved_finding(report: Path, version: str) -> bool:
     if version != "2.0.17" or not report.is_file():
@@ -43,11 +45,11 @@ def main() -> None:
 
 def run_release_audit() -> None:
     sys.argv.remove("--release-audit")
-    index = sys.argv.index("--output") + 1
-    output = Path(sys.argv[index])
-    with TemporaryDirectory(dir=output.parent) as directory:
+    if any(arg.split("=")[0] in {"-o", "--output"} for arg in sys.argv):
+        raise ValueError("Release audit output is fixed")
+    with TemporaryDirectory(dir=REPORT.parent) as directory:
         report = Path(directory) / "audit.json"
-        sys.argv[index] = str(report)
+        sys.argv.extend(["--output", str(report)])
         try:
             runpy.run_module("pip_audit", run_name="__main__")
         except SystemExit as exc:
@@ -58,9 +60,9 @@ def run_release_audit() -> None:
                 "CiviScribe does not use ImageMath. Finding retained in runtime-sbom.json."
             )
         finally:
-            sys.argv[index] = str(output)
+            del sys.argv[-2:]
             if report.is_file():
-                report.replace(output)
+                report.replace(REPORT)
 
 
 if __name__ == "__main__":

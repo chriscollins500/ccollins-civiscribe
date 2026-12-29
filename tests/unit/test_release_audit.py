@@ -44,10 +44,14 @@ def test_release_audit(
     def scan(module: str, run_name: str) -> None:
         assert (module, run_name) == ("pip_audit", "__main__")
         if ids:
-            Path(sys.argv[-1]).write_text(report, encoding="utf-8")
+            (directory,) = (entry for entry in tmp_path.iterdir() if entry.is_dir())
+            target = directory / "audit.json"
+            assert sys.argv[-2:] == ["--output", str(target)]
+            target.write_text(report, encoding="utf-8")
         raise SystemExit(code)
 
-    monkeypatch.setattr(sys, "argv", ["audit", "--release-audit", "--output", str(output)])
+    monkeypatch.setattr(sys, "argv", ["audit", "--release-audit"])
+    monkeypatch.setattr(audit, "REPORT", output)
     monkeypatch.setattr(audit, "__version__", release)
     monkeypatch.setattr(runpy, "run_module", scan)
     if allowed:
@@ -57,3 +61,11 @@ def test_release_audit(
             audit.run_release_audit()
         assert error.value.code == code
     assert output.read_text(encoding="utf-8") == report
+
+
+def test_release_output_is_fixed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    target = tmp_path / "other.json"
+    monkeypatch.setattr(sys, "argv", ["audit", "--release-audit", "--output", str(target)])
+    with pytest.raises(ValueError, match="output is fixed"):
+        audit.run_release_audit()
+    assert not target.exists()
