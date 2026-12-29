@@ -193,7 +193,7 @@ def test_candidate_requires_exact_artifact_matrix_conformance_and_live_uat() -> 
     assert set(jobs["installed-package"]["strategy"]["matrix"]["os"]) == {
         "ubuntu-24.04",
         "windows-2025",
-        "macos-15",
+        "macos-15-intel",
     }
     commands = "\n".join(step.get("run", "") for job in jobs.values() for step in job["steps"])
     assert "nox -s release" in commands
