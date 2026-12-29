@@ -26,7 +26,7 @@ class ImageFrame:
             raise InvalidImageError("image_dimensions_invalid")
         if channels not in {1, 3, 4}:
             raise InvalidImageError("image_channel_count_unsupported")
-        if not np.issubdtype(self.pixels.dtype, np.number):
+        if self.pixels.dtype.kind not in "iufc":
             raise InvalidImageError("image_dtype_not_numeric")
         if np.issubdtype(self.pixels.dtype, np.complexfloating):
             raise InvalidImageError("image_dtype_complex_unsupported")

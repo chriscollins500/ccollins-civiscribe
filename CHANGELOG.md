@@ -2,6 +2,16 @@
 
 All notable CiviScribe changes are documented here.
 
+## 2.0.17 - 2026-12-28
+
+- Fixed installed version detection in ComfyUI Manager for Registry installs.
+- Prevented PNG, JPEG and WebP saves with the same prefix from competing for
+  one JSON sidecar, including simultaneous saves and custom counters.
+- Kept longer prefixes from advancing unrelated counters and reported the
+  fallback location when a filename template is rejected.
+- Rejected time intervals accidentally accepted as numeric image samples.
+- Refreshed runtime, development and release dependencies.
+
 ## 2.0.16 - 2026-12-07
 
 - Refreshed the locked Python and frontend dependencies, including uv,

@@ -6,6 +6,8 @@ import errno
 import os
 import re
 import tempfile
+from collections.abc import Iterator
+from contextlib import contextmanager, suppress
 from pathlib import Path
 
 from ..domain import WriteError
@@ -66,7 +68,34 @@ def _publish_with_reservation(temporary: Path, destination: Path) -> None:
         raise
 
 
-def publish_image(temporary: Path, plan: OutputPlan, extension: str) -> Path:
+@contextmanager
+def _claim_stem(destination: Path, sidecar: bool) -> Iterator[None]:
+    if not sidecar:
+        yield
+        return
+    claim = destination.with_suffix(".civiscribe-claim")
+    try:
+        claim.mkdir()
+    except FileExistsError:
+        raise
+    except OSError:
+        acquired = False
+    else:
+        acquired = True
+    try:
+        for suffix in (".json", ".png", ".jpg", ".jpeg", ".webp"):
+            if os.path.lexists(destination.with_suffix(suffix)):
+                raise FileExistsError
+        yield
+    finally:
+        if acquired:
+            with suppress(OSError):
+                claim.rmdir()
+
+
+def publish_image(
+    temporary: Path, plan: OutputPlan, extension: str, *, sidecar: bool = False
+) -> Path:
     """Publish a complete image without replacing an existing numbered output."""
 
     safe_extension = _validated_extension(extension)
@@ -74,19 +103,17 @@ def publish_image(temporary: Path, plan: OutputPlan, extension: str) -> Path:
     while counter <= MAX_COUNTER:
         destination = plan.directory / plan.filename(counter, safe_extension)
         try:
-            os.link(temporary, destination)
+            with _claim_stem(destination, sidecar):
+                try:
+                    os.link(temporary, destination)
+                except OSError as exc:
+                    if exc.errno not in _LINK_UNAVAILABLE:
+                        raise
+                    _publish_with_reservation(temporary, destination)
+                    return destination
         except FileExistsError:
             counter += 1
             continue
-        except OSError as exc:
-            if exc.errno not in _LINK_UNAVAILABLE:
-                raise
-            try:
-                _publish_with_reservation(temporary, destination)
-            except FileExistsError:
-                counter += 1
-                continue
-            return destination
         discard_temporary_path(temporary)
         return destination
     raise WriteError("output_counter_exhausted")

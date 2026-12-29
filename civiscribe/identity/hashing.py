@@ -294,7 +294,9 @@ def hash_resource_file(
         )
 
     status = HashStatus.COMPLETE if mode is HashingMode.FULL else HashStatus.FAST_PARTIAL
-    issues = () if status is HashStatus.COMPLETE else (ScanIssue("resource_full_hash_deferred"),)
+    issues: tuple[ScanIssue, ...] = (
+        () if status is HashStatus.COMPLETE else (ScanIssue("resource_full_hash_deferred"),)
+    )
     if cache is not None:
         issues = (*issues, *cache.put(target.key, hashes, timestamp=_timestamp(clock)))
     return HashResult(hashes, status, issues)

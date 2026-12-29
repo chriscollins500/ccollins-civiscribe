@@ -9,7 +9,7 @@ CiviScribe saves your ComfyUI images with the prompts, settings, and model
 resources used to make them. Choose PNG, JPEG, or WebP, save the image, and
 upload it to Civitai when you are ready.
 
-This guide covers CiviScribe **2.0.16**. Start with the quick start, then use
+This guide covers CiviScribe **2.0.17**. Start with the quick start, then use
 the task guides when you need more control.
 
 ## Start here
@@ -48,6 +48,13 @@ Optional JSON sidecars explain the saved image and any unresolved details.
 For a first save, connect your final `IMAGE`, keep PNG and the default metadata
 settings, and press **Run**. Civitai lookup starts disabled, so ordinary saving
 works offline.
+
+## What changed in 2.0.17
+
+Manager can read the installed Registry version. With JSON sidecars enabled,
+saving the same prefix as PNG, JPEG and WebP now gives each image its own
+number and matching JSON. A rejected filename template also reports when
+the image was saved in the default output folder.
 
 ## What changed in 2.0.16
 

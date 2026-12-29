@@ -234,7 +234,9 @@ def _save_with_plan(
         try:
             result = attempt.writer.write(attempt.frame, temporary, metadata)
             flush_file(temporary)
-            final_path = publish_image(temporary, plan, attempt.writer.extension)
+            final_path = publish_image(
+                temporary, plan, attempt.writer.extension, sidecar=attempt.write_sidecar_json
+            )
         except Exception as exc:
             attempt.warnings.append(SaveWarning(_safe_code(exc), attempt.batch_index))
             continue
@@ -453,6 +455,7 @@ def save_image_batch(
             batch_index=batch_index,
             warnings=warnings,
         )
+        using_fallback = False
         try:
             requested_plan = _plan(
                 request,
@@ -464,6 +467,7 @@ def save_image_batch(
         except Exception as exc:
             warnings.append(SaveWarning(_safe_code(exc), batch_index))
             try:
+                using_fallback = True
                 requested_plan = _plan(
                     request,
                     frame,
@@ -479,6 +483,7 @@ def save_image_batch(
         saved_image = _save_with_plan(
             attempt,
             requested_plan,
+            using_fallback=using_fallback,
         )
         if saved_image is not None:
             saved.append(saved_image)

@@ -73,6 +73,7 @@ def test_comfy_adapter_uses_detach_cpu_numpy_without_extra_frame_copies() -> Non
     [
         (np.zeros((2, 3, 4), dtype=np.float32), "image_batch_rank_invalid"),
         (np.zeros((0, 2, 2, 3), dtype=np.float32), "image_batch_empty"),
+        (np.ones((1, 2, 2, 3), dtype="timedelta64[s]"), "image_dtype_not_numeric"),
         (np.zeros((1, 2, 2, 2), dtype=np.float32), "image_channel_count_unsupported"),
     ],
 )

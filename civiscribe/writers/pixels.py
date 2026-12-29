@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import cast
+from typing import Any, cast
 
 import numpy as np
 import numpy.typing as npt
@@ -13,7 +13,7 @@ from ..domain import ImageFrame, InvalidImageError
 def encode_uint8(frame: ImageFrame) -> npt.NDArray[np.uint8]:
     """Convert normalized ComfyUI samples to unsigned 8-bit components."""
 
-    pixels = frame.pixels
+    pixels = cast(npt.NDArray[np.integer[Any] | np.floating[Any]], frame.pixels)
     if not np.isfinite(pixels).all():
         raise InvalidImageError("image_contains_nonfinite_values")
     if np.issubdtype(pixels.dtype, np.integer):

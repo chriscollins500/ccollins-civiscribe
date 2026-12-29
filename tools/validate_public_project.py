@@ -53,14 +53,15 @@ def version_issues(root: Path) -> tuple[str, ...]:
         )
     )
     package = json.loads(_read(root, "package.json"))
+    project = tomllib.loads(_read(root, "pyproject.toml"))["project"]
     lock = tomllib.loads(_read(root, "uv.lock"))
     locked = next(item for item in lock["package"] if item["name"] == "ccollins-civiscribe")
     return tuple(
         f"{name}: package version differs from civiscribe/version.py"
-        # uv omits the version of this editable, dynamically versioned project.
         for name, actual in (
             ("package.json", package["version"]),
-            ("uv.lock", locked.get("version", version)),
+            ("pyproject.toml", project.get("version")),
+            ("uv.lock", locked.get("version")),
         )
         if actual != version
     )

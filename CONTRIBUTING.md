@@ -150,6 +150,9 @@ being saved.
 
 ## Registry release notes
 
+When bumping `civiscribe/version.py`, mirror the release in the literal project version
+in pyproject.toml for ComfyUI Manager, refresh uv.lock and update both npm manifests.
+
 Every final package version must have one dated `## VERSION - YYYY-MM-DD`
 section in `CHANGELOG.md`. The manual Registry publishing workflow extracts
 that section and supplies it as the version's Updates text. Publication fails
