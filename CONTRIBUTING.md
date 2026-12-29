@@ -178,6 +178,12 @@ report for the locked runtime dependencies on the build platform;
 `dist/development-licenses.json` inventories the development environment too.
 Security-audit tools are development-only, not node runtime dependencies.
 
+For 2.0.17 only, the maintainer accepted [CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9)
+in Pillow 13.0.0 on December 28, 2026. No fixed package was available.
+CiviScribe does not use ImageMath division or modulo. The release audit keeps
+the finding in the SBOM and logs a warning. A different release, package
+version, additional advisory or failed scan remains blocking.
+
 `release-tests`, `bench`, and `supply-chain` can also be run separately. A killed
 writer can leave a private temporary file; tests prove it does not replace an
 existing image or prevent the next save. We deliberately do not sweep temporary

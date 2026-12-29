@@ -264,6 +264,7 @@ def supply_chain(session: nox.Session) -> None:
     _run_python_module(
         session,
         "tools.audit_dependencies",
+        "--release-audit",
         "-r",
         "dist/runtime-requirements.txt",
         "--require-hashes",
