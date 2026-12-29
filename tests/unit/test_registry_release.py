@@ -33,7 +33,8 @@ def test_registry_metadata_uses_permanent_release_identity() -> None:
     metadata = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
 
     assert metadata["project"]["name"] == "ccollins-civiscribe"
-    assert metadata["project"]["dynamic"] == ["version"]
+    assert "dynamic" not in metadata["project"]
+    assert "version" not in metadata["tool"]["hatch"]
     assert metadata["project"]["description"] == REGISTRY_DESCRIPTION
     assert metadata["project"]["urls"] == {
         "Repository": "https://github.com/chriscollins500/ccollins-civiscribe",
@@ -50,7 +51,6 @@ def test_registry_metadata_uses_permanent_release_identity() -> None:
         "Icon": ICON_URL,
         "Banner": BANNER_URL,
         "requires-comfyui": ">=0.33.1",
-        "version": {"path": "civiscribe/version.py"},
     }
 
 
@@ -76,6 +76,8 @@ def test_release_version_is_final_and_frontend_matches() -> None:
 
     package = json.loads((PROJECT_ROOT / "package.json").read_text(encoding="utf-8"))
     lock = json.loads((PROJECT_ROOT / "package-lock.json").read_text(encoding="utf-8"))
+    metadata = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert metadata["project"].get("version") == match.group(1)
     assert package["version"] == match.group(1)
     assert lock["version"] == package["version"]
     assert lock["packages"][""]["version"] == package["version"]
@@ -90,7 +92,7 @@ def test_registry_publish_is_manual_validated_and_commit_pinned() -> None:
     assert "\n  pull_request:" not in workflow
     assert "needs: validate" in workflow
     assert "Comfy-Org/publish-node-action" not in workflow
-    assert '"comfy-cli==1.29.0" "httpx==0.29.0"' in workflow
+    assert '"comfy-cli==1.33.0" "httpx==0.29.0"' in workflow
     assert "python -m tools.prepare_registry_changelog" in workflow
     assert '"$RUNNER_TEMP/civiscribe-registry-changelog.md"' in workflow
     assert "${{ runner.temp }}" not in workflow
@@ -191,7 +193,7 @@ def test_candidate_requires_exact_artifact_matrix_conformance_and_live_uat() -> 
     assert set(jobs["installed-package"]["strategy"]["matrix"]["os"]) == {
         "ubuntu-24.04",
         "windows-2025",
-        "macos-15",
+        "macos-15-intel",
     }
     commands = "\n".join(step.get("run", "") for job in jobs.values() for step in job["steps"])
     assert "nox -s release" in commands

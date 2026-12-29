@@ -264,6 +264,7 @@ def supply_chain(session: nox.Session) -> None:
     _run_python_module(
         session,
         "tools.audit_dependencies",
+        "--release-audit",
         "-r",
         "dist/runtime-requirements.txt",
         "--require-hashes",
@@ -273,8 +274,6 @@ def supply_chain(session: nox.Session) -> None:
         "off",
         "--format",
         "cyclonedx-json",
-        "--output",
-        "dist/runtime-sbom.json",
         "--cache-dir",
         str(TOOL_CACHE_ROOT / "pip-audit-cache"),
     )

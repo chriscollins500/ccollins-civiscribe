@@ -126,6 +126,46 @@ def test_concurrent_token_saves_preserve_every_image(
     assert {path.read_bytes() for path in paths} == payloads
 
 
+@pytest.mark.parametrize("reservation", [False, True])
+def test_cross_format_stale_allocations(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, reservation: bool
+) -> None:
+    if reservation:
+        monkeypatch.setattr(os, "link", lambda *_: (_ for _ in ()).throw(OSError(errno.EPERM, "")))
+    monkeypatch.setattr(OutputPlan, "next_counter", lambda *_: 1)
+    orphan = tmp_path / "image_00001_.json"
+    orphan.write_bytes(b"preserve")
+    busy = tmp_path / "image_00002_.civiscribe-claim"
+    busy.mkdir()
+
+    def save(ext: str) -> Path:
+        temporary = atomic.create_temporary_path(tmp_path, ext)
+        temporary.write_bytes(ext.encode())
+        return atomic.publish_image(temporary, _plan(tmp_path), ext, sidecar=True)
+
+    extensions = [".png", ".jpg", ".webp"] * 3
+    with ThreadPoolExecutor(max_workers=len(extensions)) as pool:
+        paths = list(pool.map(save, extensions))
+    assert len({p.stem for p in paths}) == len(extensions)
+    assert all(p.read_bytes() == p.suffix.encode() for p in paths)
+    assert orphan.read_bytes() == b"preserve"
+    assert list(tmp_path.glob("*.civiscribe-claim")) == [busy]
+
+
+def test_claim_unavailable_preserves_pixels(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    temporary = atomic.create_temporary_path(tmp_path, ".png")
+    temporary.write_bytes(b"pixels")
+    orphan = tmp_path / "image_00001_.json"
+    orphan.write_bytes(b"preserve")
+    monkeypatch.setattr(Path, "mkdir", lambda *_: (_ for _ in ()).throw(PermissionError()))
+    saved = atomic.publish_image(temporary, _plan(tmp_path), ".png", sidecar=True)
+    assert saved.read_bytes() == b"pixels"
+    assert saved.name == "image_00002_.png"
+    assert orphan.read_bytes() == b"preserve"
+
+
 def test_unexpected_link_error_is_not_hidden(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

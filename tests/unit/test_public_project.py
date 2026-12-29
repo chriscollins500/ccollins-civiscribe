@@ -16,20 +16,24 @@ def test_current_public_project_is_consistent() -> None:
     assert validator.validate_public_project() == ()
 
 
-@pytest.mark.parametrize("locked", ["", 'version = "2.0.12"\n'])
-def test_dynamic_editable_lock_and_explicit_matching_version_are_supported(
-    tmp_path: Path, locked: str
-) -> None:
+def test_manager_and_lock_require_the_runtime_version(tmp_path: Path) -> None:
     (tmp_path / "civiscribe").mkdir()
     (tmp_path / "civiscribe/version.py").write_text('__version__ = "2.0.12"\n', encoding="utf-8")
     (tmp_path / "package.json").write_text(json.dumps({"version": "2.0.12"}), encoding="utf-8")
+    metadata = tmp_path / "pyproject.toml"
+    metadata.write_text('[project]\nversion = "2.0.12"', encoding="utf-8")
+    locked = 'version = "2.0.12"\n'
     (tmp_path / "uv.lock").write_text(
         '[[package]]\nname = "ccollins-civiscribe"\n' + locked, encoding="utf-8"
     )
     assert validator.version_issues(tmp_path) == ()
+    metadata.write_text('[project]\ndynamic = ["version"]', encoding="utf-8")
+    (tmp_path / "uv.lock").write_text('[[package]]\nname = "ccollins-civiscribe"', encoding="utf-8")
     (tmp_path / "package.json").write_text('{"version":"0.0.0"}', encoding="utf-8")
     assert validator.version_issues(tmp_path) == (
         "package.json: package version differs from civiscribe/version.py",
+        "pyproject.toml: package version differs from civiscribe/version.py",
+        "uv.lock: package version differs from civiscribe/version.py",
     )
 
 

@@ -54,7 +54,7 @@ class OutputPlan:
         if _SAFE_EXTENSION.fullmatch(extension) is None:
             raise UnsafePathError("output_extension_invalid")
         counter_file = re.compile(
-            rf"_(\d{{5,}})_{re.escape(extension)}$",
+            rf"\A{re.escape(self.stem)}_([0-9]{{5,9}})_{re.escape(extension)}\Z",
             re.IGNORECASE,
         )
         highest = 0

@@ -46,7 +46,7 @@ def test_jpeg_writer_uses_maximum_fidelity_defaults_with_bounded_error(
     result = JpegWriter().write(frame, path)
 
     expected = np.clip(
-        np.multiply(frame.pixels, np.float32(255.0)),
+        np.multiply(np.asarray(frame.pixels, dtype=np.float32), np.float32(255.0)),
         0,
         255,
     ).astype(np.uint8)

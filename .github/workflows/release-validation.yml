@@ -20,7 +20,7 @@ jobs:
         with:
           node-version-file: .node-version
           package-manager-cache: false
-      - run: python -m pip install "nox>=2026.10.20" "uv>=0.13.13,<1"
+      - run: python -m pip install "nox>=2026.12.24" "uv>=0.14.0,<1"
       - run: python -m nox -s release
       - name: Bind once-built artifacts to this source commit
         id: bundle
@@ -44,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2025, macos-15]
+        os: [ubuntu-24.04, windows-2025, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     defaults:
@@ -98,7 +98,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: Comfy-Org/ComfyUI
-          ref: 4ff9e8438fef74e5953a852e9ce22b738f0c837a # ComfyUI v0.47.0
+          ref: 908b255d84823bcd8449ce149bdd1ef3706a6490 # ComfyUI v0.50.0
           path: .tmp/comfy
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -118,7 +118,7 @@ jobs:
           python -m pip install -r .tmp/comfy/requirements.txt
           python -m pip install --require-hashes -r dist/runtime-requirements.txt
           python -m venv .tmp/mcp-tooling
-          .tmp/mcp-tooling/bin/python -m pip install "comfy-mcp==0.11.0" "comfy-cli==1.29.0"
+          .tmp/mcp-tooling/bin/python -m pip install "comfy-mcp==0.14.0" "comfy-cli==1.33.0"
           npm ci
           npx playwright install --with-deps chromium
       - name: Verify current V3, native widgets, serialization, resizing, locales, and Axe

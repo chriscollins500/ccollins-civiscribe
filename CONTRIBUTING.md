@@ -150,6 +150,9 @@ being saved.
 
 ## Registry release notes
 
+When bumping `civiscribe/version.py`, mirror the release in the literal project version
+in pyproject.toml for ComfyUI Manager, refresh uv.lock and update both npm manifests.
+
 Every final package version must have one dated `## VERSION - YYYY-MM-DD`
 section in `CHANGELOG.md`. The manual Registry publishing workflow extracts
 that section and supplies it as the version's Updates text. Publication fails
@@ -174,6 +177,12 @@ anonymous dependency audit. `dist/runtime-sbom.json` is the standard CycloneDX
 report for the locked runtime dependencies on the build platform;
 `dist/development-licenses.json` inventories the development environment too.
 Security-audit tools are development-only, not node runtime dependencies.
+
+For 2.0.17 only, the maintainer accepted [CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9)
+in Pillow 13.0.0 on December 28, 2026. No fixed package was available.
+CiviScribe does not use ImageMath division or modulo. The release audit keeps
+the finding in the SBOM and logs a warning. A different release, package
+version, additional advisory or failed scan remains blocking.
 
 `release-tests`, `bench`, and `supply-chain` can also be run separately. A killed
 writer can leave a private temporary file; tests prove it does not replace an

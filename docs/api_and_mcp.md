@@ -217,7 +217,7 @@ python -m tools.test_comfy_artifact --comfy PATH_TO_CLEAN_COMFYUI --python COMFY
 For a locally prepared uncommitted bundle, add `--working-tree`. The harness
 uses only its own loopback server, synthetic workflows, and temporary outputs.
 It stops its own processes when testing finishes. Hosted validation pins
-`comfy-mcp==0.11.0` and `comfy-cli==1.29.0` in the isolated test environment.
+`comfy-mcp==0.14.0` and `comfy-cli==1.33.0` in the isolated test environment.
 Both tools are development dependencies of the validation workflow.
 
 The hosted MCP tooling has its own virtual environment. The harness preserves

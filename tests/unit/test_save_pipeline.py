@@ -92,7 +92,10 @@ def test_invalid_custom_template_falls_back_to_default_root(tmp_path: Path) -> N
     )
     assert outcome.saved_images[0].filename == "ComfyUI_00001_.png"
     assert outcome.saved_images[0].subfolder == ""
-    assert [warning.code for warning in outcome.warnings] == ["filename_traversal_rejected"]
+    assert [warning.code for warning in outcome.warnings] == [
+        "filename_traversal_rejected",
+        "fallback_output_used",
+    ]
 
 
 def test_temporary_creation_failure_falls_back_to_writable_root(
@@ -243,6 +246,25 @@ def test_all_pixel_writes_failed_raises_stable_error(tmp_path: Path) -> None:
             ),
             writer=_AlwaysFailWriter(),
         )
+
+
+@pytest.mark.parametrize("prefix", ["save", "save-%counter:3%-final"])
+def test_shared_stem_sidecars(tmp_path: Path, prefix: str) -> None:
+    for fmt in (ImageFormat.PNG, ImageFormat.JPEG, ImageFormat.WEBP):
+        request = SaveRequest(
+            images=(_frame(),),
+            output_root=tmp_path,
+            filename_prefix=prefix,
+            output_format=fmt,
+            write_sidecar_json=True,
+            metadata=_metadata_request(),
+        )
+        outcome = save_image_batch(request)
+        saved = outcome.saved_images[0]
+        assert saved.sidecar_filename is not None, outcome.warnings
+        payload = json.loads((tmp_path / saved.sidecar_filename).read_bytes())
+        assert payload["artifact"]["fileName"] == saved.filename
+    assert len(list(tmp_path.glob("*.json"))) == len(ImageFormat)
 
 
 def test_empty_request_is_rejected(tmp_path: Path) -> None:
@@ -1159,3 +1181,9 @@ def test_unknown_committed_mode_fails_only_sidecar(tmp_path: Path) -> None:
     assert (tmp_path / saved.filename).is_file()
     assert saved.sidecar_status is SidecarStatus.FAILED
     assert [warning.code for warning in outcome.warnings] == ["sidecar_projection_failed"]
+
+
+def test_default_counter_ignores_longer_prefixes(tmp_path: Path) -> None:
+    (tmp_path / "save_draft_999999999_.png").write_bytes(b"unrelated")
+    outcome = save_image_batch(SaveRequest((_frame(),), tmp_path, "save"))
+    assert outcome.saved_images[0].filename == "save_00001_.png"
